@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-use App\Models\{PlanoModel, UsuarioModel};
+use App\Models\{PlanoModel, UsuarioModel, IntegracaoModel};
 
 class ConfigController extends BaseController
 {
@@ -54,5 +54,51 @@ class ConfigController extends BaseController
     {
         $this->requireLogin();
         return redirect()->to(base_url('config'))->with('sucesso','Configurações salvas!');
+    }
+
+    public function integracoes()
+    {
+        $this->requireLogin();
+        if (!$this->hasPermission('admin')) {
+            return redirect()->to(base_url('config'))->with('erro','Acesso negado.');
+        }
+        $model = new IntegracaoModel();
+        $gympass   = $model->getPorParceiro('gympass');
+        $totalpass = $model->getPorParceiro('totalpass');
+        return view('layout/main', [
+            'titulo' => 'Integrações — GymPass e TotalPass',
+            'pagina' => 'config/integracoes',
+            'dados'  => compact('gympass', 'totalpass'),
+        ]);
+    }
+
+    public function salvarIntegracao(string $parceiro)
+    {
+        $this->requireLogin();
+        if (!$this->hasPermission('admin')) {
+            return redirect()->to(base_url('config'))->with('erro','Acesso negado.');
+        }
+        if (!in_array($parceiro, ['gympass', 'totalpass'], true)) {
+            return redirect()->to(base_url('config/integracoes'))->with('erro','Parceiro inválido.');
+        }
+
+        $model  = new IntegracaoModel();
+        $existe = $model->getPorParceiro($parceiro);
+
+        $dados = [
+            'parceiro'             => $parceiro,
+            'ativo'                => $this->request->getPost('ativo') ? 1 : 0,
+            'api_key'              => $this->request->getPost('api_key'),
+            'webhook_secret'       => $this->request->getPost('webhook_secret'),
+            'id_parceiro_academia' => $this->request->getPost('id_parceiro_academia'),
+        ];
+
+        if ($existe) {
+            $model->update($existe['id'], $dados);
+        } else {
+            $model->insert($dados);
+        }
+
+        return redirect()->to(base_url('config/integracoes'))->with('sucesso', ucfirst($parceiro) . ' atualizado com sucesso!');
     }
 }

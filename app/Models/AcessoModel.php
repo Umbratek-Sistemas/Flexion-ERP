@@ -7,7 +7,7 @@ class AcessoModel extends Model
     protected $table = 'acessos';
     protected $primaryKey = 'id';
     protected $useTimestamps = false;
-    protected $allowedFields = ['aluno_id','entrada','saida','canal'];
+    protected $allowedFields = ['aluno_id','entrada','saida','canal','checkin_parceiro_id','validado_auto'];
 
     public function dentroAgora(): array
     {

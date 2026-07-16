@@ -10,7 +10,8 @@ class AlunoModel extends Model
     protected $allowedFields = [
         'codigo','nome','cpf','rg','data_nascimento','sexo',
         'telefone','email','endereco','cidade','estado','cep',
-        'foto','objetivo','observacoes','status','data_matricula','indicado_por'
+        'foto','objetivo','observacoes','status','data_matricula','indicado_por',
+        'gympass_id','totalpass_token'
     ];
 
     protected $validationRules = [
@@ -27,5 +28,22 @@ class AlunoModel extends Model
         return $this->where('DAY(data_nascimento)', date('d'))
                     ->where('MONTH(data_nascimento)', date('m'))
                     ->where('status','ativo')->findAll();
+    }
+
+    /**
+     * Localiza o aluno pelo identificador usado no parceiro (gympass_id ou totalpass_token).
+     */
+    public function buscarPorIdentificadorParceiro(string $parceiro, string $identificador): ?array
+    {
+        $campo = $parceiro === 'gympass' ? 'gympass_id' : 'totalpass_token';
+
+        $aluno = $this->where($campo, $identificador)->first();
+
+        // Fallback: TotalPass costuma usar o CPF como token de identificação.
+        if (!$aluno && $parceiro === 'totalpass') {
+            $aluno = $this->where('cpf', $identificador)->first();
+        }
+
+        return $aluno;
     }
 }

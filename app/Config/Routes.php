@@ -82,6 +82,16 @@ $routes->group('acesso', static function ($routes) {
     $routes->post('saida/(:num)',        'AcessoController::saida/$1');
     $routes->get('historico',            'AcessoController::historico');
     $routes->get('historico/(:num)',     'AcessoController::historicoAluno/$1');
+    $routes->get('pendentes',            'AcessoController::pendentes');
+    $routes->post('vincular',            'AcessoController::vincular');
+});
+
+// ── Webhooks de check-in (GymPass / TotalPass) ─────────────────
+// Endpoints públicos chamados pelos servidores do parceiro — sem login,
+// autenticidade garantida por assinatura/token validado em cada Service.
+$routes->group('webhooks', static function ($routes) {
+    $routes->post('gympass',   'WebhookController::gympass');
+    $routes->post('totalpass', 'WebhookController::totalpass');
 });
 
 // ── CRM ──────────────────────────────────────────────────────
@@ -126,4 +136,6 @@ $routes->group('config', static function ($routes) {
     $routes->post('planos/excluir/(:num)',  'ConfigController::excluirPlano/$1');
     $routes->get('usuarios',               'ConfigController::usuarios');
     $routes->post('usuarios/salvar',        'ConfigController::salvarUsuario');
+    $routes->get('integracoes',             'ConfigController::integracoes');
+    $routes->post('integracoes/salvar/(:segment)', 'ConfigController::salvarIntegracao/$1');
 });

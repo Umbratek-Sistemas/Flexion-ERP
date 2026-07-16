@@ -33,7 +33,7 @@
                 <span class="badge bg-success-subtle text-success">No local</span>
               <?php endif; ?>
             </td>
-            <td><span class="badge bg-secondary-subtle text-secondary"><?= esc($r['canal']) ?></span></td>
+            <td><?= canal_badge($r['canal']) ?></td>
             <td class="text-muted small">
               <?php if ($r['saida']):
                 $min = round((strtotime($r['saida']) - strtotime($r['entrada'])) / 60);

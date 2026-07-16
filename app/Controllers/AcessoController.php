@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-use App\Models\{AcessoModel, AlunoModel, MatriculaModel};
+use App\Models\{AcessoModel, AlunoModel, MatriculaModel, CheckinParceiroModel};
 
 class AcessoController extends BaseController
 {
@@ -10,10 +10,11 @@ class AcessoController extends BaseController
         $acessoModel = new AcessoModel();
         $dentro      = $acessoModel->dentroAgora();
         $acessosHoje = $acessoModel->where('DATE(entrada)', date('Y-m-d'))->countAllResults();
+        $pendentesCount = (new CheckinParceiroModel())->where('status', 'pendente_vinculo')->countAllResults();
         return view('layout/main', [
             'titulo' => 'Controle de Acesso',
             'pagina' => 'acesso/index',
-            'dados'  => compact('dentro', 'acessosHoje'),
+            'dados'  => compact('dentro', 'acessosHoje', 'pendentesCount'),
         ]);
     }
 
@@ -101,5 +102,56 @@ class AcessoController extends BaseController
             'pagina' => 'acesso/historico_aluno',
             'dados'  => compact('aluno', 'registros'),
         ]);
+    }
+
+    /**
+     * Check-ins recebidos via webhook (GymPass/TotalPass) cujo aluno
+     * ainda não foi localizado no cadastro — precisam de vínculo manual.
+     */
+    public function pendentes()
+    {
+        $this->requireLogin();
+        $pendentes = (new CheckinParceiroModel())->pendentes();
+        return view('layout/main', [
+            'titulo' => 'Check-ins Pendentes de Vínculo',
+            'pagina' => 'acesso/pendentes',
+            'dados'  => compact('pendentes'),
+        ]);
+    }
+
+    /**
+     * Vincula manualmente um check-in pendente a um aluno já cadastrado,
+     * salva o identificador do parceiro no cadastro do aluno (para os
+     * próximos check-ins caírem direto no fluxo automático) e libera o
+     * acesso retroativamente.
+     */
+    public function vincular()
+    {
+        $this->requireLogin();
+
+        $checkinId = (int) $this->request->getPost('checkin_id');
+        $alunoId   = (int) $this->request->getPost('aluno_id');
+
+        $checkinModel = new CheckinParceiroModel();
+        $checkin      = $checkinModel->find($checkinId);
+        $aluno        = (new AlunoModel())->find($alunoId);
+
+        if (!$checkin || !$aluno) {
+            return $this->jsonError('Check-in ou aluno não encontrado.', 404);
+        }
+
+        $campo = $checkin['parceiro'] === 'gympass' ? 'gympass_id' : 'totalpass_token';
+        (new AlunoModel())->update($alunoId, [$campo => $checkin['identificador_aluno']]);
+
+        $acessoId = (new AcessoModel())->insert([
+            'aluno_id'            => $alunoId,
+            'canal'               => $checkin['parceiro'],
+            'checkin_parceiro_id' => $checkinId,
+            'validado_auto'       => 0,
+        ], true);
+
+        $checkinModel->marcarValidado($checkinId, $alunoId, $acessoId);
+
+        return $this->jsonSuccess([], 'Check-in vinculado e acesso liberado com sucesso!');
     }
 }

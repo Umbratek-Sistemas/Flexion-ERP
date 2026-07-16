@@ -27,7 +27,7 @@
             <td><code><?= esc($r['codigo']) ?></code></td>
             <td><?= date('H:i:s', strtotime($r['entrada'])) ?></td>
             <td><?= $r['saida'] ? date('H:i:s', strtotime($r['saida'])) : '<span class="badge bg-success-subtle text-success">No local</span>' ?></td>
-            <td><span class="badge bg-secondary-subtle text-secondary"><?= $r['canal'] ?></span></td>
+            <td><?= canal_badge($r['canal']) ?></td>
             <td class="text-muted small">
               <?php if($r['saida']){ $m=round((strtotime($r['saida'])-strtotime($r['entrada']))/60); echo $m.'min'; }else echo '–'; ?>
             </td>

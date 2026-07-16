@@ -17,4 +17,12 @@
       </div>
     </a>
   </div>
+  <div class="col-md-4">
+    <a href="<?= base_url('config/integracoes') ?>" class="card card-dash text-decoration-none text-dark h-100">
+      <div class="card-body d-flex gap-3 align-items-center">
+        <div class="avatar-lg bg-danger-subtle text-danger" style="border-radius:14px;font-size:1.3rem"><i class="bi bi-lightning-charge-fill"></i></div>
+        <div><h6 class="fw-bold mb-0">Integrações</h6><div class="text-muted small">GymPass e TotalPass — check-in automático</div></div>
+      </div>
+    </a>
+  </div>
 </div>

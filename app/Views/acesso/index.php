@@ -35,12 +35,20 @@
     <div class="card card-dash">
       <div class="card-header-dash d-flex justify-content-between align-items-center">
         <span><i class="bi bi-people-fill me-2 text-success"></i>No local agora</span>
-        <a href="<?= base_url('acesso/historico') ?>" class="btn btn-sm btn-outline-secondary">Histórico</a>
+        <div class="d-flex gap-2">
+          <a href="<?= base_url('acesso/pendentes') ?>" class="btn btn-sm btn-outline-warning position-relative">
+            <i class="bi bi-link-45deg"></i> Vínculos pendentes
+            <?php if(($d['pendentesCount'] ?? 0) > 0): ?>
+              <span class="badge rounded-pill bg-danger ms-1"><?= $d['pendentesCount'] ?></span>
+            <?php endif; ?>
+          </a>
+          <a href="<?= base_url('acesso/historico') ?>" class="btn btn-sm btn-outline-secondary">Histórico</a>
+        </div>
       </div>
       <div class="card-body p-0">
         <div class="table-responsive">
           <table class="table table-hover align-middle mb-0">
-            <thead class="table-light"><tr><th>Aluno</th><th>Entrada</th><th>Tempo</th><th></th></tr></thead>
+            <thead class="table-light"><tr><th>Aluno</th><th>Canal</th><th>Entrada</th><th>Tempo</th><th></th></tr></thead>
             <tbody id="dentroTable">
               <?php foreach($d['dentro'] as $ac): ?>
               <tr id="row-<?= $ac['id'] ?>">
@@ -50,6 +58,7 @@
                     <span class="fw-semibold small"><?= esc($ac['nome']) ?></span>
                   </div>
                 </td>
+                <td><?= canal_badge($ac['canal']) ?></td>
                 <td><?= date('H:i', strtotime($ac['entrada'])) ?></td>
                 <td class="text-muted small" data-entrada="<?= strtotime($ac['entrada']) ?>">–</td>
                 <td>
@@ -61,7 +70,7 @@
               </tr>
               <?php endforeach; ?>
               <?php if(empty($d['dentro'])): ?>
-              <tr><td colspan="4" class="text-center text-muted py-4">Nenhum aluno no local</td></tr>
+              <tr><td colspan="5" class="text-center text-muted py-4">Nenhum aluno no local</td></tr>
               <?php endif; ?>
             </tbody>
           </table>

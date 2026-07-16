@@ -12,7 +12,7 @@
 
 <nav id="sidebar" class="sidebar d-flex flex-column">
   <div class="sidebar-brand">
-    <img style='width: 55%' src='flexionLogo.png'>
+    <img style='width: 55%' src='<?= base_url("flexionLogo.png") ?>'>
     <span>FLEXION</span>
   </div>
   <ul class="sidebar-nav flex-grow-1">

@@ -140,6 +140,26 @@
       </div>
     </div>
 
+    <!-- Integrações de Check-in -->
+    <div class="col-12">
+      <div class="card card-dash">
+        <div class="card-header-dash"><i class="bi bi-lightning-charge-fill me-2 text-danger"></i>Integrações de Check-in</div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">ID GymPass / Wellhub</label>
+              <input type="text" name="gympass_id" class="form-control" value="<?= esc($al['gympass_id'] ?? '') ?>" placeholder="Preenchido automaticamente no primeiro check-in">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Token TotalPass</label>
+              <input type="text" name="totalpass_token" class="form-control" value="<?= esc($al['totalpass_token'] ?? '') ?>" placeholder="Geralmente o CPF cadastrado na TotalPass">
+            </div>
+          </div>
+          <div class="form-text">Esses campos costumam ser preenchidos sozinhos ao vincular o primeiro check-in do aluno em <a href="<?= base_url('acesso/pendentes') ?>">Check-ins pendentes</a>. Só edite manualmente se souber o identificador exato.</div>
+        </div>
+      </div>
+    </div>
+
     <div class="col-12 d-flex gap-2 justify-content-end">
       <a href="<?= base_url('alunos') ?>" class="btn btn-outline-secondary">Cancelar</a>
       <button type="submit" class="btn btn-primary px-4">
